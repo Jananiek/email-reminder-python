@@ -42,6 +42,7 @@ def save_reminders(remaining):
     with open("reminders.csv","w") as file:
         writer= csv.DictWriter(file, fieldnames=["date", "time",
                                                  "email","message","repeat_interval"])
+
         writer.writeheader()
         writer.writerows(remaining)
         '''TODO: Future Improvements
