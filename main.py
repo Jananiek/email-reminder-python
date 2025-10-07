@@ -4,6 +4,10 @@ from email.message import EmailMessage
 from dotenv import load_dotenv
 import os
 from datetime import datetime
+import dateutil.relativedelta as relativedelta
+from enum import Enum
+intervals={'y':'years','m':'months','d':'days'}
+
 
 def load_credentials():
     load_dotenv()
@@ -36,7 +40,7 @@ def create_email(r):
 
 def save_reminders(remaining):
     with open("reminders.csv","w") as file:
-        writer= csv.DictWriter(file, fieldnames=["date", "time","email","message"])
+        writer= csv.DictWriter(file, fieldnames=["date", "time","email","message","repeat_interval"])
         writer.writeheader()
         writer.writerows(remaining)
         '''TODO: Future Improvements
@@ -47,6 +51,13 @@ def save_reminders(remaining):
         4). Add cron job to check the reminders in every day morning
         '''
 
+def calculate_next_date(date_str, repeat_interval):
+    date=datetime.strptime(date_str,"%Y-%m-%d")
+    unit=repeat_interval[-1]
+    value=int(repeat_interval[:-1])
+    interval=intervals[unit]
+    nextdate=date+relativedelta.relativedelta(**{interval:value}) #pass parameters dynamically by unpacking a dictionary
+    return nextdate.strftime("%Y-%m-%d")
 
 remaining=[]
 today=datetime.now().strftime("%Y-%m-%d")
@@ -57,9 +68,12 @@ smtp=login_to_email(email_address, email_password)
 
 for r in reminders:
     if r['date'] == today:
-
         msg = create_email(r)
         smtp.send_message(msg)
+        if r.get('repeat_interval'):
+            nextdate=calculate_next_date(r['date'], r['repeat_interval'])
+            r['date']= nextdate
+            remaining.append(r)
     else:
         remaining.append(r)
 
