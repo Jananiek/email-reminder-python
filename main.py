@@ -5,41 +5,66 @@ from dotenv import load_dotenv
 import os
 from datetime import datetime
 
-load_dotenv()
-email_address=os.getenv('EMAIL_ADDRESS')
-email_password=os.getenv('EMAIL_PASSWORD')
+def load_credentials():
+    load_dotenv()
+    email_address=os.getenv('EMAIL_ADDRESS')
+    email_password=os.getenv('EMAIL_PASSWORD')
+    return email_address, email_password
 
-with open("reminders.csv") as file:
-    reader=csv.DictReader(file)
-    reminders=list(reader)
+def load_reminders(filePath="reminders.csv"):
+    with open("reminders.csv") as file:
+        reader=csv.DictReader(file)
+        reminders=list(reader)
+        return reminders
 
-remainings=[]
+
+def login_to_email(email,password):
+    smtp= smtplib.SMTP("smtp.gmail.com", 587)
+    smtp.starttls()
+    smtp.login(email,password)
+    return smtp
+
+def create_email(r):
+    msg = EmailMessage()
+    msg['Subject'] = "⏰ Your Reminder for Today"
+    msg['From'] = 'Awsome Reminder'
+    msg['To'] = r['email']
+    msg.set_content(f"Message: {r['message']}\n"
+                    f"Date: {r['date']}\n"
+                    f"Time: {r['time']}\n")
+    return msg
+
+def save_reminders(remaining):
+    with open("reminders.csv","w") as file:
+        writer= csv.DictWriter(file, fieldnames=["date", "time","email","message"])
+        writer.writeheader()
+        writer.writerows(remaining)
+        '''TODO: Future Improvements
+        1). A way to update the row with sent column(True or False) without deleting the row
+        2). If rows are deleting, remove empty rows
+        3). Consider time zones, use UTC time to store date in DB & 
+        conditional checks.
+        4). Add cron job to check the reminders in every day morning
+        '''
+
+
+remaining=[]
+today=datetime.now().strftime("%Y-%m-%d")
+email_address, email_password=load_credentials()
+reminders=load_reminders()
+smtp=login_to_email(email_address, email_password)
+
 
 for r in reminders:
-    if(r['date']== datetime.now().strftime("%Y-%m-%d")):
-        msg= EmailMessage()
-        msg['Subject']="⏰ Your Reminder for Today"
-        msg['From']='Awsome Reminder'
-        msg['To']= r['email']
-        msg.set_content(f"Message: {r['message']}\n"
-                        f"Date: {r['date']}\n"
-                        f"Time: {r['time']}\n")
-        with smtplib.SMTP("smtp.gmail.com",587) as smtp:
-            smtp.starttls()
-            smtp.login(email_address,email_password)
-            smtp.send_message(msg)
-    else:
-        remainings.append(r)
+    if r['date'] == today:
 
-with open("reminders.csv","w") as file:
-    writer= csv.DictWriter(file, fieldnames=["date", "time","email","message"])
-    writer.writeheader()
-    writer.writerows(remainings)
-    '''TODO: Future Improvements
-    1). A way to update the row with sent column(True or False) without deleting the row
-    2). If rows are deleting, remove empty rows
-    3). Consider time zones, use UTC time to store date in DB & 
-    conditional checks.
-    4). Add cron job to check the reminders in every day morning
-    '''
+        msg = create_email(r)
+        smtp.send_message(msg)
+    else:
+        remaining.append(r)
+
+save_reminders(remaining)
+
+
+
 
