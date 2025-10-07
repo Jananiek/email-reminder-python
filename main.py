@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 import os
 from datetime import datetime
 import dateutil.relativedelta as relativedelta
-from enum import Enum
+
 intervals={'y':'years','m':'months','d':'days'}
 
 
@@ -40,7 +40,8 @@ def create_email(r):
 
 def save_reminders(remaining):
     with open("reminders.csv","w") as file:
-        writer= csv.DictWriter(file, fieldnames=["date", "time","email","message","repeat_interval"])
+        writer= csv.DictWriter(file, fieldnames=["date", "time",
+                                                 "email","message","repeat_interval"])
         writer.writeheader()
         writer.writerows(remaining)
         '''TODO: Future Improvements
@@ -56,7 +57,10 @@ def calculate_next_date(date_str, repeat_interval):
     unit=repeat_interval[-1]
     value=int(repeat_interval[:-1])
     interval=intervals[unit]
-    nextdate=date+relativedelta.relativedelta(**{interval:value}) #pass parameters dynamically by unpacking a dictionary
+
+    # pass parameters dynamically by unpacking a dictionary
+    nextdate=date+relativedelta.relativedelta(**{interval:value})
+
     return nextdate.strftime("%Y-%m-%d")
 
 remaining=[]
