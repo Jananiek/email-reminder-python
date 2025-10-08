@@ -1,5 +1,6 @@
 from PyQt6.QtWidgets import (QApplication, QWidget, QLabel,
-                             QVBoxLayout, QDateTimeEdit, QLineEdit, QTextEdit, QSpacerItem, QSizePolicy)
+                             QVBoxLayout, QDateTimeEdit, QLineEdit, QTextEdit, QSpacerItem, QSizePolicy, QHBoxLayout,
+                             QPushButton)
 from PyQt6.QtCore import QDateTime
 import sys
 
@@ -41,13 +42,23 @@ class ReminderApp(QWidget):
         layout.addWidget(self.repeat_interval_label)
         layout.addWidget(self.repeat_interval_input)
 
+        # Buttons
+        button_layout=QHBoxLayout()
+        self.submit_button=QPushButton("Add Reminder")
+        self.close_button=QPushButton("Close")
+        button_layout.addWidget(self.submit_button)
+        button_layout.addWidget(self.close_button)
+        # Add buttons to vertical layout
+        layout.addLayout(button_layout)
+
         # adding spaces between elements.
         # By QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding define
         # the responsive when the window is resized by the user
         layout.addSpacerItem(QSpacerItem(20,40,QSizePolicy.Policy.Minimum,
                                          QSizePolicy.Policy.Expanding))
-
+        # Add vertical Layout to main layout
         self.setLayout(layout)
+
 
 
 app = QApplication(sys.argv)
