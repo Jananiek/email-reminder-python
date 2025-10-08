@@ -41,6 +41,12 @@ class ReminderApp(QWidget):
         layout.addWidget(self.repeat_interval_label)
         layout.addWidget(self.repeat_interval_input)
 
+        # adding spaces between elements.
+        # By QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Expanding define
+        # the responsive when the window is resized by the user
+        layout.addSpacerItem(QSpacerItem(20,40,QSizePolicy.Policy.Minimum,
+                                         QSizePolicy.Policy.Expanding))
+
         self.setLayout(layout)
 
 
