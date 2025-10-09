@@ -1,6 +1,6 @@
 from PyQt6.QtWidgets import (QApplication, QWidget, QLabel,
                              QVBoxLayout, QDateTimeEdit, QLineEdit, QTextEdit, QSpacerItem, QSizePolicy, QHBoxLayout,
-                             QPushButton)
+                             QPushButton, QMessageBox)
 from PyQt6.QtCore import QDateTime
 import sys
 import requests
@@ -48,6 +48,7 @@ class ReminderApp(QWidget):
         self.submit_button=QPushButton("Add Reminder")
         self.submit_button.clicked.connect(self.submit_reminder)
         self.close_button=QPushButton("Close")
+        self.close_button.clicked.connect(self.close)
         button_layout.addWidget(self.submit_button)
         button_layout.addWidget(self.close_button)
         # Add buttons to vertical layout
@@ -73,6 +74,13 @@ class ReminderApp(QWidget):
         }
         response = requests.post("https://jananie.pythonanywhere.com/add",
                                  json=data)
+        if response.status_code==200:
+            QMessageBox.information(self,"Success","Reminder added"
+                                                   " successfully!")
+            self.reminder_input.clear()
+            self.repeat_interval_input.clear()
+
+
 
 
 
