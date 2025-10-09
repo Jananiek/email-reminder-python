@@ -3,6 +3,7 @@ from PyQt6.QtWidgets import (QApplication, QWidget, QLabel,
                              QPushButton)
 from PyQt6.QtCore import QDateTime
 import sys
+import requests
 
 
 class ReminderApp(QWidget):
@@ -31,9 +32,9 @@ class ReminderApp(QWidget):
 
         # Reminder
         self.reminder_label = QLabel("Reminder")
-        self.remnder_input = QTextEdit("Pay Rent")
+        self.reminder_input = QTextEdit("Pay Rent")
         layout.addWidget(self.reminder_label)
-        layout.addWidget(self.remnder_input)
+        layout.addWidget(self.reminder_input)
 
         # Repeat Interval
         self.repeat_interval_label = QLabel("Repeat Interval")
@@ -45,6 +46,7 @@ class ReminderApp(QWidget):
         # Buttons
         button_layout=QHBoxLayout()
         self.submit_button=QPushButton("Add Reminder")
+        self.submit_button.clicked.connect(self.submit_reminder)
         self.close_button=QPushButton("Close")
         button_layout.addWidget(self.submit_button)
         button_layout.addWidget(self.close_button)
@@ -58,6 +60,19 @@ class ReminderApp(QWidget):
                                          QSizePolicy.Policy.Expanding))
         # Add vertical Layout to main layout
         self.setLayout(layout)
+
+    def submit_reminder(self):
+        datetime=self.datetime_picker.dateTime().toString("yyyy-MM-dd HH:mm")
+        date, time= datetime.split(" ")
+        data = {
+            "date":date,
+            "time": time,
+            "email": self.email_input.text(),
+            "message": self.reminder_input.toPlainText(),
+            "repeat_interval": self.repeat_interval_input.text()
+        }
+        response = requests.post("https://jananie.pythonanywhere.com/add",
+                                 json=data)
 
 
 
